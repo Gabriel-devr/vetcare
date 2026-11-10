@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>b995b203-5772-4170-8aa5-a8f26c3ed66c</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.10" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VetCare.Shared\VetCare.Shared.csproj" />
+    <ProjectReference Include="..\VetCare.Contas\VetCare.Contas.csproj" />
+    <ProjectReference Include="..\VetCare.Cadastros\VetCare.Cadastros.csproj" />
+    <ProjectReference Include="..\VetCare.Agenda\VetCare.Agenda.csproj" />
+    <ProjectReference Include="..\VetCare.Notificacoes\VetCare.Notificacoes.csproj" />
+  </ItemGroup>
+
+</Project>

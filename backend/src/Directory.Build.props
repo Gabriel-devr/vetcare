@@ -1,0 +1,16 @@
+<Project>
+  <!-- XML dos comentários /// vira a descrição dos endpoints no Swagger. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <!-- Módulos (Class Libraries) usam tipos do ASP.NET Core (controllers, Identity, DI). -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'VetCare.Api'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+  </ItemGroup>
+  <!-- Testes podem acessar as classes internal (Services/Repositories) dos módulos. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="VetCare.Tests" />
+  </ItemGroup>
+</Project>

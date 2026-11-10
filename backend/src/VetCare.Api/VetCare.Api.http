@@ -1,0 +1,82 @@
+# Requisições de exemplo (VS Code: extensão REST Client · Visual Studio/Rider: suporte nativo a .http)
+# 1) Rode a API (dotnet run --project src/VetCare.Api)
+# 2) Execute o login e copie o "token" da resposta para a variável @token abaixo.
+
+@host = http://localhost:5171
+@token = COLE_O_TOKEN_AQUI
+
+### REQ 01 — Login (usuário de demonstração criado pelo seed)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "recepcao@vetcare.local", "senha": "SENHA_DE_DEMONSTRACAO" }
+
+### Usuário logado
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### REQ 02 — Criar usuário (precisa do token do admin@vetcare.local)
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Nova Recepcionista", "email": "nova@vetcare.local", "senha": "Senha@1234", "perfil": "Recepcionista" }
+
+### REQ 04 — Cadastrar tutor
+POST {{host}}/api/tutores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "João Pereira", "cpf": "111.444.777-35", "telefone": "(71) 98888-7777", "email": "joao@email.com", "endereco": "Salvador/BA", "aceitaEmails": true }
+
+### REQ 04 — Buscar tutores por nome ou CPF
+GET {{host}}/api/tutores?busca=joão&pagina=1&tamanhoPagina=20
+Authorization: Bearer {{token}}
+
+### REQ 05 — Cadastrar animal (troque o tutorId)
+POST {{host}}/api/animais
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Bidu", "especie": "Cachorro", "raca": "Beagle", "sexo": "Macho", "dataNascimento": "2022-03-01", "peso": 12.3, "tutorId": "00000000-0000-0000-0000-000000000000" }
+
+### Veterinários e serviços (para montar o agendamento)
+GET {{host}}/api/veterinarios
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/servicos
+Authorization: Bearer {{token}}
+
+### REQ 09 — Horários livres (troque os ids e a data)
+GET {{host}}/api/consultas/horarios-disponiveis?veterinarioId=00000000-0000-0000-0000-000000000000&servicoId=00000000-0000-0000-0000-000000000000&data=2026-11-20
+Authorization: Bearer {{token}}
+
+### REQ 07 — Agendar consulta (horário da clínica, sem fuso)
+POST {{host}}/api/consultas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "animalId": "00000000-0000-0000-0000-000000000000", "veterinarioId": "00000000-0000-0000-0000-000000000000", "servicoId": "00000000-0000-0000-0000-000000000000", "dataHora": "2026-11-20T10:00:00" }
+
+### REQ 09 — Agenda do dia
+GET {{host}}/api/consultas?data=2026-11-20
+Authorization: Bearer {{token}}
+
+### REQ 08 — Cancelar consulta (troque o id)
+PATCH {{host}}/api/consultas/00000000-0000-0000-0000-000000000000/cancelar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "motivo": "Tutor pediu para remarcar" }
+
+### Tutor logado (maria.tutor@vetcare.local): meus animais e minhas consultas
+GET {{host}}/api/me/animais
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/me/consultas
+Authorization: Bearer {{token}}
+
+### Saúde da API e do banco
+GET {{host}}/health
