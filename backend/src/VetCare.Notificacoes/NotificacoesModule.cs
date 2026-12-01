@@ -20,8 +20,12 @@ public static class NotificacoesModule
 
         services.AddScoped<IEmailContas, EmailContasService>();
 
-        // Confirmação de consulta: continua só em log até a sprint de Notificações (REQ 16).
-        services.AddScoped<INotificacaoService, LogNotificacaoService>();
+        // REQ 16: confirmação de consulta e lembrete de vacina, com registro de cada tentativa.
+        services.AddScoped<NotificacaoService>();
+        services.AddScoped<INotificacaoService>(sp => sp.GetRequiredService<NotificacaoService>());
+        services.AddScoped<INotificacaoHistorico>(sp => sp.GetRequiredService<NotificacaoService>());
+
+        services.AddControllers().AddApplicationPart(typeof(NotificacoesModule).Assembly);
         return services;
     }
 }

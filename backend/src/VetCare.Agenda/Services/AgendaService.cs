@@ -182,7 +182,7 @@ internal sealed class AgendaService(
         {
             var tutor = await tutores.ObterAsync(tutorId, ct);
             await notificacoes.EnviarConfirmacaoConsultaAsync(new ConfirmacaoConsultaDto(
-                c.Id, tutor.Email, tutor.AceitaEmails, tutor.Nome, animal, veterinario, servico, c.DataHora), ct);
+                c.Id, tutor.Id, tutor.Email, tutor.AceitaEmails, tutor.Nome, animal, veterinario, servico, c.DataHora), ct);
         }
         catch (Exception ex)
         {

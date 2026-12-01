@@ -24,6 +24,7 @@
     <ProjectReference Include="..\VetCare.Agenda\VetCare.Agenda.csproj" />
     <ProjectReference Include="..\VetCare.Notificacoes\VetCare.Notificacoes.csproj" />
     <ProjectReference Include="..\VetCare.Prontuario\VetCare.Prontuario.csproj" />
+    <ProjectReference Include="..\VetCare.Financeiro\VetCare.Financeiro.csproj" />
   </ItemGroup>
 
 </Project>

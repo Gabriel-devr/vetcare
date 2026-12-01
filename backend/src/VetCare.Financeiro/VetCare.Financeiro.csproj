@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\VetCare.Shared\VetCare.Shared.csproj" />
+    <ProjectReference Include="..\VetCare.Contas\VetCare.Contas.csproj" />
+    <ProjectReference Include="..\VetCare.Cadastros\VetCare.Cadastros.csproj" />
+    <ProjectReference Include="..\VetCare.Agenda\VetCare.Agenda.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

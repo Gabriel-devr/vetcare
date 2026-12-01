@@ -38,13 +38,17 @@ internal sealed class LembreteVacinaProcessador(
                 var animal = await animais.ObterAsync(vacina.AnimalId, ct);
                 var tutor = await tutores.ObterAsync(animal.TutorId, ct);
 
-                await notificacoes.EnviarLembreteVacinaAsync(new LembreteVacinaDto(
-                    vacina.Id, tutor.Email, tutor.AceitaEmails, tutor.Nome, animal.Nome,
+                var resultado = await notificacoes.EnviarLembreteVacinaAsync(new LembreteVacinaDto(
+                    vacina.Id, tutor.Id, tutor.Email, tutor.AceitaEmails, tutor.Nome, animal.Nome,
                     vacina.Tipo, vacina.ProximaDose!.Value), ct);
+
+                // Falhou: a dose continua pendente e entra na próxima rodada. Ignorada (tutor sem e-mail
+                // ou que não aceita e-mails): não adianta repetir, então também sai da fila.
+                if (resultado == ResultadoNotificacao.Falhou) continue;
 
                 vacina.LembreteEnviadoEm = relogio.AgoraUtc;
                 await repo.SalvarAsync(ct);
-                enviados++;
+                if (resultado == ResultadoNotificacao.Enviada) enviados++;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

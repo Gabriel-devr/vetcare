@@ -20,6 +20,7 @@ public sealed class TratadorDeErros(IProblemDetailsService problemDetails, ILogg
         ["IX_Tutores_Cpf"] = "Já existe um tutor cadastrado com este CPF.",
         ["IX_Veterinarios_Crmv"] = "Já existe um veterinário com este CRMV.",
         ["IX_Servicos_Nome"] = "Já existe um serviço com este nome.",
+        ["UX_Pagamentos_Consulta_Confirmado"] = "Esta consulta já possui um pagamento confirmado. Para cobrar de novo, estorne o anterior.",
         ["UX_Atendimentos_Consulta"] = "Esta consulta já possui atendimento registrado. Para corrigir, adicione um adendo.",
     };
 

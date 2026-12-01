@@ -5,6 +5,8 @@ using VetCare.Agenda;
 using VetCare.Cadastros;
 using VetCare.Contas;
 using VetCare.Contas.Entities;
+using VetCare.Financeiro;
+using VetCare.Notificacoes;
 using VetCare.Prontuario;
 using VetCare.Shared.Auditoria;
 using VetCare.Shared.Entities;
@@ -29,6 +31,8 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options)
         builder.ApplyConfigurationsFromAssembly(typeof(CadastrosModule).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(AgendaModule).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(ProntuarioModule).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(FinanceiroModule).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(NotificacoesModule).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(VetCareDbContext).Assembly); // auditoria
 
         foreach (var tipo in builder.Model.GetEntityTypes().Where(t => typeof(Entidade).IsAssignableFrom(t.ClrType)))
