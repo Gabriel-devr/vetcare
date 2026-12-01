@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using VetCare.Api.Data;
 using VetCare.Api.Data.Auditoria;
 using VetCare.Contas.Contracts;
+using VetCare.Prontuario.Contracts;
 using VetCare.Shared.Modulos;
 
 namespace VetCare.Tests.Integracao;
@@ -29,6 +30,7 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
     private readonly string _banco = $"vetcare-testes-{Guid.NewGuid()}";
 
     public EmailsCapturados Emails { get; } = new();
+    public ArquivosFalsos Arquivos { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -36,6 +38,7 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Chave", "chave-de-teste-com-mais-de-32-caracteres-123456");
         builder.UseSetting("Seed:Habilitado", "false"); // o seed é feito abaixo, sem checar migrations
         builder.UseSetting("Seed:SenhaPadrao", Senha);
+        builder.UseSetting("Lembretes:Habilitado", "false"); // o processador é chamado direto nos testes
 
         builder.ConfigureServices(services =>
         {
@@ -49,6 +52,10 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
             // E-mails ficam guardados em memória para os testes lerem o link de recuperação.
             services.RemoveAll<IEmailContas>();
             services.AddSingleton<IEmailContas>(Emails);
+
+            // Nenhum teste fala com o Supabase Storage.
+            services.RemoveAll<IArquivoService>();
+            services.AddSingleton<IArquivoService>(Arquivos);
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(new RelogioFixo());
@@ -73,4 +80,19 @@ public sealed class EmailsCapturados : IEmailContas
         Recuperacoes.Add(dados);
         return Task.CompletedTask;
     }
+}
+
+/// <summary>Substitui o Supabase Storage nos testes.</summary>
+public sealed class ArquivosFalsos : IArquivoService
+{
+    public List<string> Caminhos { get; } = [];
+
+    public Task EnviarAsync(string caminho, Stream conteudo, string tipoConteudo, CancellationToken ct = default)
+    {
+        Caminhos.Add(caminho);
+        return Task.CompletedTask;
+    }
+
+    public Task<string> GerarUrlAssinadaAsync(string caminho, TimeSpan validade, CancellationToken ct = default) =>
+        Task.FromResult($"https://storage.teste/{caminho}?token=abc");
 }

@@ -130,6 +130,17 @@ internal sealed class AgendaService(
         return (await consultas.ObterDtoAsync(id, ct))!;
     }
 
+    public async Task MarcarRealizadaAsync(Guid id, CancellationToken ct = default)
+    {
+        var consulta = await consultas.ObterAsync(id, ct) ?? throw NaoEncontradoException.Para("Consulta", id);
+        if (consulta.Status == StatusConsulta.Realizada) return;
+        if (consulta.Status != StatusConsulta.Agendada)
+            throw new RegraNegocioException($"Só consultas agendadas podem ser realizadas (status atual: {consulta.Status}).");
+
+        consulta.Status = StatusConsulta.Realizada;
+        await consultas.SalvarAsync(ct);
+    }
+
     // ---------- Regras puras (testadas diretamente) ----------
 
     /// <summary>A consulta inteira (início + duração) precisa caber no expediente do mesmo dia.</summary>

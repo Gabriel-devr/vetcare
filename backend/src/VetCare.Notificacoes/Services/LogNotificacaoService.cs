@@ -19,4 +19,18 @@ internal sealed class LogNotificacaoService(ILogger<LogNotificacaoService> log) 
             d.EmailTutor, d.NomeTutor, d.NomeAnimal, d.NomeServico, d.NomeVeterinario, d.DataHora);
         return Task.CompletedTask;
     }
+
+    public Task EnviarLembreteVacinaAsync(LembreteVacinaDto d, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(d.EmailTutor) || !d.TutorAceitaEmails)
+        {
+            log.LogInformation("Lembrete da vacina {VacinaId} não enviado: tutor sem e-mail ou não aceita e-mails.", d.VacinaId);
+            return Task.CompletedTask;
+        }
+
+        log.LogInformation(
+            "[E-MAIL SIMULADO] Para: {Email} | Olá {Tutor}, a próxima dose da vacina {Vacina} de {Animal} está prevista para {Data:dd/MM/yyyy}.",
+            d.EmailTutor, d.NomeTutor, d.TipoVacina, d.NomeAnimal, d.ProximaDose);
+        return Task.CompletedTask;
+    }
 }

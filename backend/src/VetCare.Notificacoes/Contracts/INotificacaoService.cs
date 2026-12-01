@@ -11,6 +11,16 @@ public record ConfirmacaoConsultaDto(
     string NomeServico,
     DateTime DataHora);
 
+/// <summary>Dados do lembrete da próxima dose de vacina.</summary>
+public record LembreteVacinaDto(
+    Guid VacinaId,
+    string? EmailTutor,
+    bool TutorAceitaEmails,
+    string NomeTutor,
+    string NomeAnimal,
+    string TipoVacina,
+    DateOnly ProximaDose);
+
 /// <summary>
 /// Envio de notificações (REQ 16). Nesta sprint a implementação apenas registra em log;
 /// o envio real por SMTP (MailKit) e o BackgroundService de vacinas entram na próxima etapa
@@ -19,4 +29,7 @@ public record ConfirmacaoConsultaDto(
 public interface INotificacaoService
 {
     Task EnviarConfirmacaoConsultaAsync(ConfirmacaoConsultaDto dados, CancellationToken ct = default);
+
+    /// <summary>Lembrete de vacina (REQ 16), disparado pelo processo diário do módulo Prontuário.</summary>
+    Task EnviarLembreteVacinaAsync(LembreteVacinaDto dados, CancellationToken ct = default);
 }

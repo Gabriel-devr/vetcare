@@ -9,6 +9,7 @@ using VetCare.Api.Infra;
 using VetCare.Cadastros;
 using VetCare.Contas;
 using VetCare.Notificacoes;
+using VetCare.Prontuario;
 using VetCare.Shared.Auditoria;
 using VetCare.Shared.Tempo;
 
@@ -48,7 +49,8 @@ builder.Services.AddContasModule<VetCareDbContext>(builder.Configuration); // Id
 builder.Services.AddCadastrosModule();
 builder.Services.AddNotificacoesModule(builder.Configuration); // SMTP (MailKit)
 builder.Services.AddAgendaModule();
-// Próximas sprints: AddProntuarioModule(), AddFinanceiroModule(), AddRelatoriosModule()
+builder.Services.AddProntuarioModule(builder.Configuration); // atendimentos, vacinas, anexos (Storage) e lembretes
+// Próximas sprints: AddFinanceiroModule(), AddRelatoriosModule()
 
 var app = builder.Build();
 

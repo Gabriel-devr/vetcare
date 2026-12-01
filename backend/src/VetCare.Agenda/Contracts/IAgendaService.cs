@@ -20,4 +20,7 @@ public interface IAgendaService
     Task<PaginaResultado<ConsultaDto>> ListarDoTutorLogadoAsync(PaginaQuery pagina, CancellationToken ct = default);
 
     Task<ConsultaDto> CancelarAsync(Guid id, string motivo, CancellationToken ct = default);
+
+    /// <summary>Usado pelo Prontuário ao registrar o atendimento: Agendada → Realizada (idempotente).</summary>
+    Task MarcarRealizadaAsync(Guid id, CancellationToken ct = default);
 }
