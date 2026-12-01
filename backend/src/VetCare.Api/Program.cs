@@ -11,6 +11,7 @@ using VetCare.Contas;
 using VetCare.Financeiro;
 using VetCare.Notificacoes;
 using VetCare.Prontuario;
+using VetCare.Relatorios;
 using VetCare.Shared.Auditoria;
 using VetCare.Shared.Tempo;
 
@@ -52,7 +53,7 @@ builder.Services.AddNotificacoesModule(builder.Configuration); // SMTP (MailKit)
 builder.Services.AddAgendaModule();
 builder.Services.AddProntuarioModule(builder.Configuration); // atendimentos, vacinas, anexos (Storage) e lembretes
 builder.Services.AddFinanceiroModule(); // pagamentos e despesas
-// Próxima sprint: AddRelatoriosModule()
+builder.Services.AddRelatoriosModule(); // dashboard e relatórios (somente leitura)
 
 var app = builder.Build();
 

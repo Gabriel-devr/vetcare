@@ -17,27 +17,32 @@ internal sealed class UsuarioRepository(DbContext db) : IUsuarioRepository
     public async Task<PaginaResultado<UsuarioDto>> ListarAsync(
         PaginaQuery pagina, string? busca, string? perfil, CancellationToken ct)
     {
+        // Filtros aplicados sobre as entidades (antes da projeção), para o EF traduzir tudo em SQL.
         var query =
             from u in db.Set<Usuario>().AsNoTracking()
             join ur in db.Set<IdentityUserRole<Guid>>() on u.Id equals ur.UserId
             join r in db.Set<IdentityRole<Guid>>() on ur.RoleId equals r.Id
-            select new UsuarioDto(u.Id, u.Nome, u.Email!, r.Name!, u.Ativo);
+            select new { u.Id, u.Nome, u.Email, Perfil = r.Name, u.Ativo };
 
         if (!string.IsNullOrWhiteSpace(busca))
         {
             var termo = busca.Trim().ToLower();
-            query = query.Where(u => u.Nome.ToLower().Contains(termo) || u.Email.ToLower().Contains(termo));
+            query = query.Where(x => x.Nome.ToLower().Contains(termo) || x.Email!.ToLower().Contains(termo));
         }
 
         if (!string.IsNullOrWhiteSpace(perfil))
-            query = query.Where(u => u.Perfil == perfil);
+            query = query.Where(x => x.Perfil == perfil);
 
         var total = await query.CountAsync(ct);
-        var itens = await query
-            .OrderBy(u => u.Nome)
+        var linhas = await query
+            .OrderBy(x => x.Nome).ThenBy(x => x.Id)
             .Skip(pagina.Pular)
             .Take(pagina.TamanhoPagina)
             .ToListAsync(ct);
+
+        var itens = linhas
+            .Select(x => new UsuarioDto(x.Id, x.Nome, x.Email ?? string.Empty, x.Perfil ?? string.Empty, x.Ativo))
+            .ToList();
 
         return new PaginaResultado<UsuarioDto>(itens, pagina.Pagina, pagina.TamanhoPagina, total);
     }

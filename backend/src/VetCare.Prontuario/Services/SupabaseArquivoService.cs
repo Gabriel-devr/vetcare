@@ -39,7 +39,8 @@ internal sealed class SupabaseArquivoService(
         using var resp = await http.SendAsync(req, ct);
         if (!resp.IsSuccessStatusCode)
         {
-            log.LogError("Supabase Storage recusou o upload ({Status}).", (int)resp.StatusCode);
+            var detalhe = await resp.Content.ReadAsStringAsync(ct);
+            log.LogError("Supabase Storage recusou o upload ({Status}): {Detalhe}", (int)resp.StatusCode, detalhe);
             throw new InvalidOperationException("Não foi possível armazenar o arquivo.");
         }
     }
@@ -53,7 +54,8 @@ internal sealed class SupabaseArquivoService(
         using var resp = await http.SendAsync(req, ct);
         if (!resp.IsSuccessStatusCode)
         {
-            log.LogError("Supabase Storage recusou a URL assinada ({Status}).", (int)resp.StatusCode);
+            var detalhe = await resp.Content.ReadAsStringAsync(ct);
+            log.LogError("Supabase Storage recusou a URL assinada ({Status}): {Detalhe}", (int)resp.StatusCode, detalhe);
             throw new InvalidOperationException("Não foi possível gerar o link do arquivo.");
         }
 
@@ -67,8 +69,11 @@ internal sealed class SupabaseArquivoService(
     private HttpRequestMessage Requisicao(HttpMethod metodo, string rota)
     {
         var req = new HttpRequestMessage(metodo, $"{BaseApi}/{rota}");
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Cfg.ServiceKey);
         req.Headers.Add("apikey", Cfg.ServiceKey);
+        // Chaves novas (sb_secret_...) não são JWT: só vão no cabeçalho apikey.
+        // A chave legada service_role é um JWT e também precisa do Authorization.
+        if (!Cfg.ServiceKey.StartsWith("sb_", StringComparison.Ordinal))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Cfg.ServiceKey);
         return req;
     }
 
