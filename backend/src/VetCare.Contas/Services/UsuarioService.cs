@@ -56,6 +56,12 @@ internal sealed class UsuarioService(
         if (usuarioAtual.Autenticado && usuarioAtual.Id == id && !perfisAtuais.Contains(perfilNovo))
             throw new RegraNegocioException("Você não pode alterar o seu próprio perfil.");
 
+        // O veterinário tem CRMV e consultas ligadas ao usuário: o perfil não pode ser trocado.
+        if (perfisAtuais.Contains(Perfis.Veterinario) != (perfilNovo == Perfis.Veterinario))
+            throw new RegraNegocioException(
+                "O perfil Veterinário não pode ser trocado por outro, nem o contrário. " +
+                "Desative este usuário e crie um novo com o perfil correto.");
+
         usuario.Nome = dto.Nome.Trim();
         usuario.Email = email;
         usuario.UserName = email;

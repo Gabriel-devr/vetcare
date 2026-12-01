@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VetCare.Api.Data;
+using VetCare.Api.Data.Auditoria;
+using VetCare.Contas.Contracts;
 using VetCare.Shared.Modulos;
 
 namespace VetCare.Tests.Integracao;
@@ -26,6 +28,8 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
     public const string Senha = "Teste@2030";
     private readonly string _banco = $"vetcare-testes-{Guid.NewGuid()}";
 
+    public EmailsCapturados Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -37,9 +41,14 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<VetCareDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<VetCareDbContext>>();
-            services.AddDbContext<VetCareDbContext>(o => o
+            services.AddDbContext<VetCareDbContext>((sp, o) => o
                 .UseInMemoryDatabase(_banco)
+                .AddInterceptors(sp.GetRequiredService<AuditoriaInterceptor>())
                 .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
+
+            // E-mails ficam guardados em memória para os testes lerem o link de recuperação.
+            services.RemoveAll<IEmailContas>();
+            services.AddSingleton<IEmailContas>(Emails);
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(new RelogioFixo());
@@ -51,5 +60,17 @@ public sealed class VetCareApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         foreach (var seeder in scope.ServiceProvider.GetServices<IModuloSeeder>().OrderBy(s => s.Ordem))
             await seeder.ExecutarAsync();
+    }
+}
+
+/// <summary>Substitui o envio de e-mail nos testes.</summary>
+public sealed class EmailsCapturados : IEmailContas
+{
+    public List<EmailRecuperacaoSenhaDto> Recuperacoes { get; } = [];
+
+    public Task EnviarRecuperacaoSenhaAsync(EmailRecuperacaoSenhaDto dados, CancellationToken ct = default)
+    {
+        Recuperacoes.Add(dados);
+        return Task.CompletedTask;
     }
 }

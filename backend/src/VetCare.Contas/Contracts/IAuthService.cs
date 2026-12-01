@@ -7,6 +7,15 @@ namespace VetCare.Contas.Contracts;
 public interface IAuthService
 {
     Task<LoginRespostaDto> LoginAsync(LoginDto dto, CancellationToken ct = default);
+
+    /// <summary>
+    /// REQ 03 — gera o link de redefinição e manda por e-mail. Não informa se o e-mail existe
+    /// (a resposta é sempre a mesma, para não revelar quem é cadastrado).
+    /// </summary>
+    Task SolicitarRecuperacaoSenhaAsync(RecuperarSenhaDto dto, CancellationToken ct = default);
+
+    /// <summary>REQ 03 — troca a senha usando o token recebido por e-mail (válido por tempo limitado).</summary>
+    Task RedefinirSenhaAsync(RedefinirSenhaDto dto, CancellationToken ct = default);
 }
 
 /// <summary>REQ 02 — gerenciamento de usuários e perfis.</summary>

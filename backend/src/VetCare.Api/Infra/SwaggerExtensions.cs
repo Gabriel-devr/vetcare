@@ -13,7 +13,7 @@ public static class SwaggerExtensions
             {
                 Title = "VetCare API",
                 Version = "v1",
-                Description = "Sprint 1 — Contas (REQ 01, 02), Cadastros (REQ 04, 05) e Agenda (REQ 07, 08, 09). " +
+                Description = "Contas (REQ 01, 02, 03), Cadastros (REQ 04, 05, 06), Agenda (REQ 07, 08, 09) e auditoria. " +
                               "Faça login em POST /api/auth/login e cole o token em \"Authorize\".",
             });
 

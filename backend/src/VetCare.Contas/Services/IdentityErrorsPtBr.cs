@@ -28,4 +28,7 @@ internal sealed class IdentityErrorsPtBr : IdentityErrorDescriber
 
     public override IdentityError DuplicateRoleName(string role) =>
         new() { Code = nameof(DuplicateRoleName), Description = $"O perfil '{role}' já existe." };
+
+    public override IdentityError InvalidToken() =>
+        new() { Code = nameof(InvalidToken), Description = "Link de redefinição inválido ou expirado. Solicite um novo." };
 }

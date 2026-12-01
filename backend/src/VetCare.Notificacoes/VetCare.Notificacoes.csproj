@@ -2,6 +2,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VetCare.Shared\VetCare.Shared.csproj" />
+    <!-- Implementa o contrato IEmailContas (recuperação de senha) do módulo Contas. -->
+    <ProjectReference Include="..\VetCare.Contas\VetCare.Contas.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Envio de e-mail por SMTP (ver seção 7 da documentação). -->
+    <PackageReference Include="MailKit" Version="4.13.0" />
   </ItemGroup>
 
   <PropertyGroup>

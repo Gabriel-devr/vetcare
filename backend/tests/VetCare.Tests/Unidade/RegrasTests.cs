@@ -1,4 +1,5 @@
 using VetCare.Agenda.Services;
+using VetCare.Cadastros.Services;
 using VetCare.Shared.Validacao;
 
 namespace VetCare.Tests.Unidade;
@@ -78,4 +79,14 @@ public class HorariosLivresTests
 
         Assert.Equal([new TimeOnly(9, 30)], livres.Select(h => TimeOnly.FromDateTime(h.Inicio)));
     }
+}
+
+public class CrmvTests
+{
+    [Theory]
+    [InlineData("CRMV-BA 12345", "CRMV-BA 12345")]
+    [InlineData("  crmv-ba   12345 ", "CRMV-BA 12345")]
+    [InlineData("crmv-sp\t999", "CRMV-SP 999")]
+    public void Normaliza_espacos_e_maiusculas(string entrada, string esperado) =>
+        Assert.Equal(esperado, VeterinarioService.NormalizarCrmv(entrada));
 }

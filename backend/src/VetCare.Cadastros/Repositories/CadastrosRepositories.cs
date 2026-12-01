@@ -113,12 +113,23 @@ internal sealed class AnimalRepository(DbContext db) : IAnimalRepository
     public Task SalvarAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }
 
-/// <summary>Leitura de veterinários, serviços e configuração (cadastro completo fica para o REQ 06).</summary>
+/// <summary>Veterinários, serviços e configuração da clínica (REQ 06).</summary>
 internal interface ICatalogoRepository
 {
     Task<List<VeterinarioDto>> ListarVeterinariosAsync(Func<IQueryable<Veterinario>, IQueryable<Veterinario>> filtro, CancellationToken ct);
+    Task<Veterinario?> ObterVeterinarioAsync(Guid id, CancellationToken ct);
+    Task<bool> CrmvEmUsoAsync(string crmv, Guid? ignorarId, CancellationToken ct);
+
     Task<List<ServicoDto>> ListarServicosAsync(bool somenteAtivos, Guid? id, CancellationToken ct);
+    Task<Servico?> ObterServicoAsync(Guid id, CancellationToken ct);
+    Task<bool> NomeServicoEmUsoAsync(string nome, Guid? ignorarId, CancellationToken ct);
+
     Task<Configuracao?> ObterConfiguracaoAsync(CancellationToken ct);
+    Task<Configuracao?> ObterConfiguracaoParaEdicaoAsync(CancellationToken ct);
+
+    void Adicionar(object entidade);
+    Task SalvarAsync(CancellationToken ct);
+    Task<T> EmTransacaoAsync<T>(Func<Task<T>> acao, CancellationToken ct);
 }
 
 internal sealed class CatalogoRepository(DbContext db) : ICatalogoRepository
@@ -131,6 +142,12 @@ internal sealed class CatalogoRepository(DbContext db) : ICatalogoRepository
                 v.Especialidade, v.Usuario.Ativo))
             .ToListAsync(ct);
 
+    public Task<Veterinario?> ObterVeterinarioAsync(Guid id, CancellationToken ct) =>
+        db.Set<Veterinario>().FirstOrDefaultAsync(v => v.Id == id, ct);
+
+    public Task<bool> CrmvEmUsoAsync(string crmv, Guid? ignorarId, CancellationToken ct) =>
+        db.Set<Veterinario>().AnyAsync(v => v.Crmv == crmv && v.Id != ignorarId, ct);
+
     public Task<List<ServicoDto>> ListarServicosAsync(bool somenteAtivos, Guid? id, CancellationToken ct)
     {
         var q = db.Set<Servico>().AsNoTracking();
@@ -141,6 +158,35 @@ internal sealed class CatalogoRepository(DbContext db) : ICatalogoRepository
             .ToListAsync(ct);
     }
 
+    public Task<Servico?> ObterServicoAsync(Guid id, CancellationToken ct) =>
+        db.Set<Servico>().FirstOrDefaultAsync(s => s.Id == id, ct);
+
+    public Task<bool> NomeServicoEmUsoAsync(string nome, Guid? ignorarId, CancellationToken ct)
+    {
+        var minusculo = nome.ToLower();
+        return db.Set<Servico>().AnyAsync(s => s.Nome.ToLower() == minusculo && s.Id != ignorarId, ct);
+    }
+
     public Task<Configuracao?> ObterConfiguracaoAsync(CancellationToken ct) =>
         db.Set<Configuracao>().AsNoTracking().OrderBy(c => c.CriadoEm).FirstOrDefaultAsync(ct);
+
+    public Task<Configuracao?> ObterConfiguracaoParaEdicaoAsync(CancellationToken ct) =>
+        db.Set<Configuracao>().OrderBy(c => c.CriadoEm).FirstOrDefaultAsync(ct);
+
+    public void Adicionar(object entidade) => db.Add(entidade);
+
+    public Task SalvarAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+
+    public Task<T> EmTransacaoAsync<T>(Func<Task<T>> acao, CancellationToken ct)
+    {
+        // A estratégia de execução (retry em falhas transitórias) exige abrir a transação dentro dela.
+        var estrategia = db.Database.CreateExecutionStrategy();
+        return estrategia.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var resultado = await acao();
+            await tx.CommitAsync(ct);
+            return resultado;
+        });
+    }
 }

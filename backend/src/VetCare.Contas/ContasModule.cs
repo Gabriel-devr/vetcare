@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,6 +32,7 @@ public static class ContasModule
                 "Configure 'Jwt:Chave' (mínimo 32 caracteres) em User Secrets ou variável de ambiente Jwt__Chave.")
             .ValidateOnStart();
         services.Configure<SeedOptions>(config.GetSection(SeedOptions.Secao));
+        services.Configure<FrontendOptions>(config.GetSection(FrontendOptions.Secao));
 
         services.AddIdentityCore<Usuario>(o =>
             {
@@ -46,7 +48,12 @@ public static class ContasModule
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<TContext>()
-            .AddErrorDescriber<IdentityErrorsPtBr>();
+            .AddErrorDescriber<IdentityErrorsPtBr>()
+            .AddDefaultTokenProviders(); // token de redefinição de senha (REQ 03)
+
+        // O token de redefinição é protegido pelo Data Protection e vale por 1 hora.
+        services.AddDataProtection();
+        services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         // Configurado a partir de IOptions<JwtOptions> (lido quando a API sobe, não no registro).

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VetCare.Contas.Contracts;
 using VetCare.Contas.DTOs;
+using VetCare.Shared.Erros;
 using VetCare.Shared.Paginacao;
 
 namespace VetCare.Contas.Controllers;
@@ -23,11 +24,18 @@ public class UsuariosController(IUsuarioService usuarios) : ControllerBase
     public async Task<ActionResult<UsuarioDto>> Obter(Guid id, CancellationToken ct) =>
         Ok(await usuarios.ObterAsync(id, ct));
 
-    /// <summary>Cria um usuário com um perfil: Admin, Recepcionista, Veterinario ou Tutor.</summary>
+    /// <summary>
+    /// Cria um usuário com um perfil: Admin, Recepcionista ou Tutor.
+    /// Veterinários são criados em POST /api/veterinarios (o CRMV é obrigatório).
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<UsuarioDto>(StatusCodes.Status201Created)]
     public async Task<ActionResult<UsuarioDto>> Criar(CriarUsuarioDto dto, CancellationToken ct)
     {
+        if (Perfis.Normalizar(dto.Perfil) == Perfis.Veterinario)
+            throw new RegraNegocioException(
+                "Para cadastrar um veterinário use o cadastro de veterinários, que exige o CRMV.");
+
         var criado = await usuarios.CriarAsync(dto, ct);
         return CreatedAtAction(nameof(Obter), new { id = criado.Id }, criado);
     }

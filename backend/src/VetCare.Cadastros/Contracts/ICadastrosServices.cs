@@ -29,23 +29,34 @@ public interface IAnimalService
     Task<AnimalDto?> BuscarAsync(Guid id, CancellationToken ct = default);
 }
 
-/// <summary>Veterinários (somente leitura nesta sprint).</summary>
+/// <summary>REQ 06 — Veterinários.</summary>
 public interface IVeterinarioService
 {
     Task<IReadOnlyList<VeterinarioDto>> ListarAsync(bool somenteAtivos, CancellationToken ct = default);
     Task<VeterinarioDto?> BuscarAsync(Guid id, CancellationToken ct = default);
     Task<VeterinarioDto?> BuscarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default);
+    Task<VeterinarioDto> ObterAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>Cria o usuário com perfil Veterinario e o cadastro com CRMV na mesma transação.</summary>
+    Task<VeterinarioDto> CriarAsync(CriarVeterinarioDto dto, CancellationToken ct = default);
+
+    Task<VeterinarioDto> AtualizarAsync(Guid id, AtualizarVeterinarioDto dto, CancellationToken ct = default);
 }
 
-/// <summary>Serviços da clínica (somente leitura nesta sprint).</summary>
+/// <summary>REQ 06 — Serviços da clínica. Serviço não é excluído: é desativado (consultas antigas apontam para ele).</summary>
 public interface IServicoService
 {
     Task<IReadOnlyList<ServicoDto>> ListarAsync(bool somenteAtivos, CancellationToken ct = default);
     Task<ServicoDto?> BuscarAsync(Guid id, CancellationToken ct = default);
+    Task<ServicoDto> ObterAsync(Guid id, CancellationToken ct = default);
+    Task<ServicoDto> CriarAsync(SalvarServicoDto dto, CancellationToken ct = default);
+    Task<ServicoDto> AtualizarAsync(Guid id, SalvarServicoDto dto, CancellationToken ct = default);
+    Task<ServicoDto> DefinirAtivoAsync(Guid id, bool ativo, CancellationToken ct = default);
 }
 
-/// <summary>Configuração da clínica (horário de funcionamento etc.).</summary>
+/// <summary>REQ 06 — Configuração da clínica (registro único).</summary>
 public interface IConfiguracaoService
 {
     Task<ConfiguracaoDto> ObterAsync(CancellationToken ct = default);
+    Task<ConfiguracaoDto> AtualizarAsync(SalvarConfiguracaoDto dto, CancellationToken ct = default);
 }

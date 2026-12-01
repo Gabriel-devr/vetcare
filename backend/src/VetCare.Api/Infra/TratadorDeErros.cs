@@ -19,6 +19,7 @@ public sealed class TratadorDeErros(IProblemDetailsService problemDetails, ILogg
         ["UX_Consultas_Veterinario_Horario"] = "O veterinário já possui uma consulta nesse horário.",
         ["IX_Tutores_Cpf"] = "Já existe um tutor cadastrado com este CPF.",
         ["IX_Veterinarios_Crmv"] = "Já existe um veterinário com este CRMV.",
+        ["IX_Servicos_Nome"] = "Já existe um serviço com este nome.",
     };
 
     public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception ex, CancellationToken ct)

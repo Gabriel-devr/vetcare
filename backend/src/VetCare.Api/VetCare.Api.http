@@ -80,3 +80,47 @@ Authorization: Bearer {{token}}
 
 ### Saúde da API e do banco
 GET {{host}}/health
+
+### REQ 03 — Pedir o link de recuperação de senha (sem token)
+POST {{host}}/api/auth/recuperar-senha
+Content-Type: application/json
+
+{ "email": "recepcao@vetcare.local" }
+
+### REQ 03 — Redefinir a senha (email e token vêm do link do e-mail; sem SMTP o link aparece no log da API)
+POST {{host}}/api/auth/redefinir-senha
+Content-Type: application/json
+
+{ "email": "recepcao@vetcare.local", "token": "COLE_O_TOKEN_DO_LINK", "novaSenha": "NovaSenha2030" }
+
+### REQ 06 — Cadastrar veterinário (Admin): cria o usuário e o CRMV juntos
+POST {{host}}/api/veterinarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Dra. Beatriz Melo", "email": "beatriz.vet@vetcare.local", "senha": "Senha@1234", "crmv": "CRMV-BA 55555", "especialidade": "Cirurgia" }
+
+### REQ 06 — Cadastrar serviço (Admin)
+POST {{host}}/api/servicos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Banho terapêutico", "preco": 80.00, "duracaoMinutos": 45, "ativo": true }
+
+### REQ 06 — Desativar serviço (troque o id)
+PATCH {{host}}/api/servicos/00000000-0000-0000-0000-000000000000/ativo
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "ativo": false }
+
+### REQ 06 — Alterar a configuração da clínica (Admin)
+PUT {{host}}/api/configuracao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nomeClinica": "Clínica Veterinária VetCare", "telefone": "(71) 3333-0000", "horarioAbertura": "08:00:00", "horarioFechamento": "18:00:00", "diasAntecedenciaLembreteVacina": 7, "emailEnvio": "nao-responda@vetcare.local" }
+
+### Auditoria (Admin) — filtros: entidade, entidadeId, usuarioId, acao, de, ate
+GET {{host}}/api/auditoria?entidade=Tutor&pagina=1&tamanhoPagina=20
+Authorization: Bearer {{token}}

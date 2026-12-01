@@ -5,6 +5,7 @@ using VetCare.Agenda;
 using VetCare.Cadastros;
 using VetCare.Contas;
 using VetCare.Contas.Entities;
+using VetCare.Shared.Auditoria;
 using VetCare.Shared.Entities;
 
 namespace VetCare.Api.Data;
@@ -16,6 +17,9 @@ namespace VetCare.Api.Data;
 public class VetCareDbContext(DbContextOptions<VetCareDbContext> options)
     : IdentityDbContext<Usuario, IdentityRole<Guid>, Guid>(options)
 {
+    /// <summary>Trilha de auditoria (preenchida pelo AuditoriaInterceptor e pelo IAuditoria).</summary>
+    public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -23,6 +27,7 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options)
         builder.ApplyConfigurationsFromAssembly(typeof(ContasModule).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(CadastrosModule).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(AgendaModule).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(VetCareDbContext).Assembly); // auditoria
 
         foreach (var tipo in builder.Model.GetEntityTypes().Where(t => typeof(Entidade).IsAssignableFrom(t.ClrType)))
         {

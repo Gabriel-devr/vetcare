@@ -36,12 +36,43 @@ public record SalvarAnimalDto(
     [StringLength(1000)] string? Observacoes,
     [Required] Guid TutorId);
 
-// ---------- Somente leitura nesta sprint (cadastro completo = REQ 06) ----------
+// ---------- REQ 06 — Veterinários, serviços e configuração da clínica ----------
 
 public record VeterinarioDto(Guid Id, Guid UsuarioId, string Nome, string Email, string Crmv, string? Especialidade, bool Ativo);
 
+/// <summary>Cria o usuário (perfil Veterinario) e o cadastro com CRMV juntos.</summary>
+public record CriarVeterinarioDto(
+    [Required, StringLength(150, MinimumLength = 2)] string Nome,
+    [Required, EmailAddress, StringLength(256)] string Email,
+    [Required, StringLength(100, MinimumLength = 8)] string Senha,
+    [Required, StringLength(20, MinimumLength = 4)] string Crmv,
+    [StringLength(100)] string? Especialidade);
+
+public record AtualizarVeterinarioDto(
+    [Required, StringLength(150, MinimumLength = 2)] string Nome,
+    [Required, EmailAddress, StringLength(256)] string Email,
+    [Required, StringLength(20, MinimumLength = 4)] string Crmv,
+    [StringLength(100)] string? Especialidade);
+
 public record ServicoDto(Guid Id, string Nome, decimal Preco, int DuracaoMinutos, bool Ativo);
+
+public record SalvarServicoDto(
+    [Required, StringLength(100, MinimumLength = 2)] string Nome,
+    [Range(0, 99999.99)] decimal Preco,
+    [Range(5, 480)] int DuracaoMinutos,
+    bool Ativo = true);
+
+public record DefinirServicoAtivoDto(bool Ativo);
 
 public record ConfiguracaoDto(
     string NomeClinica, string? Telefone, TimeOnly HorarioAbertura, TimeOnly HorarioFechamento,
     int DiasAntecedenciaLembreteVacina, string? EmailEnvio);
+
+/// <summary>Horários no formato "HH:mm:ss" (ex.: "08:00:00").</summary>
+public record SalvarConfiguracaoDto(
+    [Required, StringLength(150, MinimumLength = 2)] string NomeClinica,
+    [StringLength(20)] string? Telefone,
+    [Required] TimeOnly HorarioAbertura,
+    [Required] TimeOnly HorarioFechamento,
+    [Range(1, 60)] int DiasAntecedenciaLembreteVacina,
+    [EmailAddress, StringLength(256)] string? EmailEnvio);
